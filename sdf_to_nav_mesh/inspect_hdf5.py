@@ -31,9 +31,12 @@ def inspect_hdf5(file_path):
     except Exception as e:
         print(f"Error reading HDF5 file: {e}")
 
-if __name__ == "__main__":
+def main():
     if len(sys.argv) < 2:
-        print("Usage: python3 inspect_hdf5.py <h5_file>")
+        print("Usage: inspect_h5 <h5_file>")
         sys.exit(1)
     
     inspect_hdf5(sys.argv[1])
+
+if __name__ == "__main__":
+    main()

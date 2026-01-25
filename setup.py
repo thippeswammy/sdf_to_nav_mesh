@@ -45,8 +45,9 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'converter = sdf_to_nav_mesh.converter:main',
-            'sdf_to_nav_mesh = sdf_to_nav_mesh.converter:main'
+            'sdf_to_mesh = sdf_to_nav_mesh.converter:main',
+            'sdf_to_nav_mesh = sdf_to_nav_mesh.converter:main',
+            'inspect_h5 = sdf_to_nav_mesh.inspect_hdf5:main'
         ],
     },
 )

@@ -6,12 +6,12 @@ from launch.substitutions import LaunchConfiguration
 
 def dispatcher(context, *args, **kwargs):
     """Bridge for calling converter logic from ROS 2 launch files."""
-    world_path = context.launch_configurations.get('world_path', '')
+    input_sdf = context.launch_configurations.get('input_sdf', '')
     world_name = context.launch_configurations.get('world_name', '')
     
     # Resolve input file
-    if world_path:
-        input_file = world_path
+    if input_sdf:
+        input_file = input_sdf
     elif world_name:
         input_file = world_name
     else:
@@ -65,7 +65,7 @@ def generate_launch_description():
     # Arguments
     launch_args = [
         DeclareLaunchArgument("world_name", default_value="", description="Explicit world name (overrides filename derivation)"),
-        DeclareLaunchArgument("world_path", default_value="", description="Full path to input SDF/World file or world filename"),
+        DeclareLaunchArgument("input_sdf", default_value="", description="Full path to input SDF/World file or world filename"),
         DeclareLaunchArgument("preset", default_value="outdoor", description="Conversion preset"),
         
         # Conversion specific arguments
