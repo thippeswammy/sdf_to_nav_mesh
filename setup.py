@@ -36,7 +36,14 @@ setup(
     version='1.0.0',
     packages=[package_name],
     data_files=data_files,
-    install_requires=['setuptools'],
+    install_requires=[
+        'setuptools',
+        'h5py',
+        'numpy',
+        'scipy',
+        'shapely',
+        'trimesh'
+    ],
     zip_safe=True,
     maintainer='thippe',
     maintainer_email='thippe@example.com',

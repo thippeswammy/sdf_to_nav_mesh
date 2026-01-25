@@ -46,8 +46,6 @@ def process_single_world(input_sdf, args, package_root, pkg_main, pkg_sim):
     # Primary output location: always use sdf_to_nav_mesh package root for PLY and H5
     output_ply = args.output_ply or os.path.join(package_root or ".", "maps", f"{world_name}.ply")
     output_h5 = os.path.splitext(output_ply)[0] + ".h5"
-    # print(f"Output PLY 11: {output_ply}")
-    # print(f"Output H5 11: {output_h5}")    
     os.makedirs(os.path.dirname(output_ply), exist_ok=True)
     os.makedirs(os.path.dirname(output_h5), exist_ok=True)
 

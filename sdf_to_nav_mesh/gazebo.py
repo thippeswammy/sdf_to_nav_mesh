@@ -76,7 +76,7 @@ def generate_launch_description():
         DeclareLaunchArgument("preset", default_value="outdoor"),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
-                os.path.join(pkg_sdf_to_nav_mesh, "launch", "integrated_navigation_launch.py")
+                os.path.join(pkg_sdf_to_nav_mesh, "launch", "generate_mesh.launch.py")
             ),
             launch_arguments={{
                 "world_name": "{world_name}",
