@@ -57,7 +57,8 @@ For a complete cycle of generating a mesh and launching it in the tutorial simul
 1. **Step 1: Generate the Mesh**
 
    ```bash
-   ros2 launch sdf_to_nav_mesh generate_mesh.launch.py input_sdf:=/media/thippe/SDV/Ubuntu/3D_Nav/mesh_nav/src/sdf_to_nav_mesh/worlds/uneven_terrain.sdf 
+   ros2 launch sdf_to_nav_mesh generate_mesh.launch.py \
+     input_sdf:=src/sdf_to_nav_mesh/worlds/uneven_terrain.sdf
    ```
 
 2. **Step 2: Build & Source** (Ensures assets are indexed)

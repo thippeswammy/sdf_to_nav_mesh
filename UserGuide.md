@@ -10,6 +10,7 @@ This guide provides detailed information on how to use the `sdf_to_nav_mesh` too
 4. [Advanced Usage](#advanced-usage)
 5. [Utilities](#utilities)
 6. [Execution Flow](#execution-flow)
+7. [Step-by-Step Tutorial](#step-by-step-tutorial)
 
 ---
 
@@ -85,8 +86,7 @@ If you have a complex world with many obstacles but want to exclude specific rob
 ```bash
 ros2 launch sdf_to_nav_mesh generate_mesh.launch.py \
   input_sdf:=my_complex_world.sdf \
-  exclude:="husky robot_arm" \
-  also_h5:=true
+    exclude:="husky robot_arm"
 ```
 
 ### Refining Map Precision
@@ -156,3 +156,46 @@ If you see this warning, the `.h5` file will not be generated. Ensure `lvr2` is 
 ### "Skipping subdivision"
 
 If the mesh area is extremely large, the tool may skip subdivision to avoid memory crashes. Try increasing `max_edge` or processing smaller sections.
+
+---
+
+## Step-by-Step Tutorial
+
+Follow these steps to convert a Gazebo world into a navigation-ready mesh.
+
+### 1. Prepare your World
+
+Ensure your Gazebo world (`.sdf` or `.world`) contains the collision geometry you want to navigate.
+
+### 2. Run the Conversion
+
+Launch the conversion process.
+
+```bash
+ros2 launch sdf_to_nav_mesh generate_mesh.launch.py \
+  input_sdf:=src/sdf_to_nav_mesh/worlds/uneven_terrain.sdf
+```
+
+**What happens here:** The tool parses the SDF, generates high-res primitives, merges them, and creates the navigation assets.
+
+### 3. Verify in Gazebo
+
+The tool generates a Gazebo model and a world file. You can load the generated world to see the clean mesh representation.
+
+![Gazebo Simulation](docs/gazebo_world.png)
+*Example: The generated mesh world in Gazebo.*
+
+### 4. Verify in Rviz
+
+Use the `mesh_navigation_tutorials` (if installed) to visualize the costmaps and navigation mesh.
+
+![Rviz Navigation Mesh](docs/rviz_nav_mesh.png)
+*Example: Navigation mesh with costmap layers in Rviz.*
+
+### 5. Launch Simulation
+
+Finally, launch the integrated tutorial to start navigating:
+
+```bash
+ros2 launch mesh_navigation_tutorials mesh_navigation_tutorials_launch.py world_name:=uneven_terrain
+```
