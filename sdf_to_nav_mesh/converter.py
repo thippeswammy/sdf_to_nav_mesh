@@ -46,7 +46,8 @@ def process_single_world(input_sdf, args, package_root, pkg_main, pkg_sim):
     # Primary output location: always use sdf_to_nav_mesh package root for PLY and H5
     output_ply = args.output_ply or os.path.join(package_root or ".", "maps", f"{world_name}.ply")
     output_h5 = os.path.splitext(output_ply)[0] + ".h5"
-        
+    print(f"Output PLY 11: {output_ply}")
+    print(f"Output H5 11: {output_h5}")    
     os.makedirs(os.path.dirname(output_ply), exist_ok=True)
     os.makedirs(os.path.dirname(output_h5), exist_ok=True)
 
@@ -119,43 +120,81 @@ def process_single_world(input_sdf, args, package_root, pkg_main, pkg_sim):
     if os.path.exists(output_h5): os.remove(output_h5)
     mesh.export(output_ply)
 
-    lvr2_tool = find_lvr2_tool()
-    if lvr2_tool:
-        subprocess.check_call([lvr2_tool, "-i", output_ply, "-o", output_h5])
-        content_hash = hashlib.sha1(open(output_ply, "rb").read()).hexdigest()
-        mesh_uuid = uuid.uuid5(uuid.NAMESPACE_DNS, content_hash)
-        inject_h5_attributes_to_ply(output_ply, output_h5, mesh_uuid=mesh_uuid)
-        
+    if args.also_h5:
+        lvr2_tool = find_lvr2_tool()
+        if lvr2_tool:
+            subprocess.check_call([lvr2_tool, "-i", output_ply, "-o", output_h5])
+            content_hash = hashlib.sha1(open(output_ply, "rb").read()).hexdigest()
+            mesh_uuid = uuid.uuid5(uuid.NAMESPACE_DNS, content_hash)
+            inject_h5_attributes_to_ply(output_ply, output_h5, mesh_uuid=mesh_uuid)
+            
+            try:
+                 from ament_index_python.packages import get_package_share_directory
+                 def robust_copy(src, dst):
+                     src = os.path.abspath(src)
+                     # If it's a symlink, check where it points
+                     if os.path.islink(dst):
+                         target = os.path.realpath(dst)
+                         if target == src: return # Already linked correctly
+                     
+                     target = dst
+                     os.makedirs(os.path.dirname(target), exist_ok=True)
+                     if os.path.exists(target) and not os.path.isdir(target):
+                         # If target is a symlink to somewhere else, remove the link
+                         if os.path.islink(target) or os.path.abspath(target) != src:
+                             os.remove(target)
+                     
+                     if not os.path.exists(target):
+                         shutil.copy2(src, target)
+
+                 # Copy BOTH .ply and .h5 to mesh_navigation_tutorials (Source)
+                 if pkg_main:
+                     robust_copy(output_ply, os.path.join(pkg_main, "maps", os.path.basename(output_ply)))
+                    #  robust_copy(output_h5, os.path.join(pkg_main, "maps", os.path.basename(output_h5)))
+
+                 # Copy BOTH .ply and .h5 to mesh_navigation_tutorials (Install/Share)
+                 try:
+                     share_dir = get_package_share_directory("mesh_navigation_tutorials")
+                     if share_dir and os.path.exists(share_dir):
+                         robust_copy(output_ply, os.path.join(share_dir, "maps", os.path.basename(output_ply)))
+                        #  robust_copy(output_h5, os.path.join(share_dir, "maps", os.path.basename(output_h5)))
+                 except: pass
+                     
+                 sim_share_dir = get_package_share_directory("mesh_navigation_tutorials_sim")
+                 if sim_share_dir and os.path.exists(sim_share_dir):
+                     world_file = f"{world_name}.sdf"
+                     robust_copy(os.path.join(worlds_dir, world_file), os.path.join(sim_share_dir, "worlds", world_file))
+                     install_model = os.path.join(sim_share_dir, "models", world_name)
+                     if os.islink(install_model): install_model = os.path.realpath(install_model)
+                     if os.path.exists(install_model): shutil.rmtree(install_model)
+                     shutil.copytree(models_root, install_model)
+            except: pass
+        else:
+            print("Warning: LVR2 tool not found, skipping .h5 generation.")
+    else:
+        # If not also_h5, we still want to copy the .ply to the tutorials package if it exists
         try:
              from ament_index_python.packages import get_package_share_directory
              def robust_copy(src, dst):
                  src = os.path.abspath(src)
-                 # If it's a symlink, check where it points
                  if os.path.islink(dst):
                      target = os.path.realpath(dst)
-                     if target == src: return # Already linked correctly
-                 
+                     if target == src: return
                  target = dst
                  os.makedirs(os.path.dirname(target), exist_ok=True)
                  if os.path.exists(target) and not os.path.isdir(target):
-                     # If target is a symlink to somewhere else, remove the link
                      if os.path.islink(target) or os.path.abspath(target) != src:
                          os.remove(target)
-                 
                  if not os.path.exists(target):
                      shutil.copy2(src, target)
 
-             # Copy BOTH .ply and .h5 to mesh_navigation_tutorials (Source)
              if pkg_main:
                  robust_copy(output_ply, os.path.join(pkg_main, "maps", os.path.basename(output_ply)))
-                 robust_copy(output_h5, os.path.join(pkg_main, "maps", os.path.basename(output_h5)))
 
-             # Copy BOTH .ply and .h5 to mesh_navigation_tutorials (Install/Share)
              try:
                  share_dir = get_package_share_directory("mesh_navigation_tutorials")
                  if share_dir and os.path.exists(share_dir):
                      robust_copy(output_ply, os.path.join(share_dir, "maps", os.path.basename(output_ply)))
-                     robust_copy(output_h5, os.path.join(share_dir, "maps", os.path.basename(output_h5)))
              except: pass
                  
              sim_share_dir = get_package_share_directory("mesh_navigation_tutorials_sim")
@@ -167,6 +206,7 @@ def process_single_world(input_sdf, args, package_root, pkg_main, pkg_sim):
                  if os.path.exists(install_model): shutil.rmtree(install_model)
                  shutil.copytree(models_root, install_model)
         except: pass
+
     print(f"Successfully processed {world_name}")
 
 def run_converter(kwargs):
@@ -178,7 +218,7 @@ def run_converter(kwargs):
         'world_name': None, 'output_ply': None, 'preset': 'outdoor',
         'max_edge': 0.36, 'target_density': None, 'primitive_resolution': 64,
         'align_ground': False, 'flatten_ground': False, 'flatten_threshold': 0.1,
-        'filter_steep': 0.0, 'stitch_threshold': 0.0, 'exclude': []
+        'filter_steep': 0.0, 'stitch_threshold': 0.0, 'exclude': [], 'also_h5': False
     }
     # Only update defaults with provided kwargs if they are not None
     for k, v in kwargs.items():
@@ -227,6 +267,7 @@ def main():
     parser.add_argument("--filter-steep", type=float, default=0.0)
     parser.add_argument("--stitch-threshold", type=float, default=0.0)
     parser.add_argument("--exclude", nargs='+', default=[])
+    parser.add_argument("--also-h5", action="store_true", help="Generate .h5 file from .ply")
     args = parser.parse_args()
 
     package_root = find_package_root()

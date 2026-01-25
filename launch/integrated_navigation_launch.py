@@ -52,7 +52,8 @@ def dispatcher(context, *args, **kwargs):
             'flatten_threshold': get_float('flatten_threshold'),
             'filter_steep': get_float('filter_steep'),
             'stitch_threshold': get_float('stitch_threshold'),
-            'exclude': exclude_list
+            'exclude': exclude_list,
+            'also_h5': get_bool('also_h5')
         })
     except Exception as e:
         import traceback
@@ -77,6 +78,7 @@ def generate_launch_description():
         DeclareLaunchArgument("filter_steep", default_value="0.0", description="Filter out steep faces (normal.z > threshold)"),
         DeclareLaunchArgument("stitch_threshold", default_value="0.0", description="Distance for boundary stitching"),
         DeclareLaunchArgument("exclude", default_value="", description="Model names to exclude (space separated)"),
+        DeclareLaunchArgument("also_h5", default_value="false", description="Whether to also generate .h5 file from .ply"),
     ]
 
     return LaunchDescription(launch_args + [OpaqueFunction(function=dispatcher)])
