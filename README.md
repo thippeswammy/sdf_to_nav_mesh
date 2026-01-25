@@ -17,6 +17,15 @@ A standalone ROS 2 tool to convert Gazebo SDF/World files into Navigation Mesh a
 
 ## Installation
 
+### Clone the Repository
+
+To use this tool, clone it into your ROS 2 workspace's `src` directory:
+
+```bash
+cd ~/ros2_ws/src
+git clone https://github.com/thippeswammy/sdf_to_nav_mesh.git
+```
+
 ### Prerequisites
 
 #### System Requirements
@@ -39,7 +48,7 @@ The tool requires the following Python libraries. Verified versions used in deve
 
 #### Workspace Integrations
 
-- **Recommended**: `mesh_navigation_tutorials` and `mesh_navigation_tutorials_sim` for seamless simulation.
+- **Recommended**: [mesh_navigation_tutorials](https://github.com/naturerobots/mesh_navigation_tutorials) packages for seamless simulation.
 
 To verify if the tutorials are present:
 
