@@ -19,11 +19,29 @@ A standalone ROS 2 tool to convert Gazebo SDF/World files into Navigation Mesh a
 
 ### Prerequisites
 
-- ROS 2 (Humble or newer recommended)
-- Python 3 with `h5py`, `numpy`, `scipy`, `trimesh`, `shapely`
-- **Integrations**: `mesh_navigation_tutorials` and `mesh_navigation_tutorials_sim` (recommended for seamless simulation).
+#### System Requirements
 
-To check if these packages are present in your workspace:
+- **OS**: Linux (tested on Ubuntu 22.04)
+- **ROS 2**: Humble (recommended)
+- **Python**: 3.10.12 or newer
+
+#### Python Dependencies
+
+The tool requires the following Python libraries. Verified versions used in development:
+
+| Package | Version |
+| ------- | ------- |
+| `h5py` | 3.6.0 |
+| `numpy` | 1.24.2 |
+| `scipy` | 1.15.3 |
+| `shapely` | 1.8.0 |
+| `trimesh` | 4.10.1 |
+
+#### Workspace Integrations
+
+- **Recommended**: `mesh_navigation_tutorials` and `mesh_navigation_tutorials_sim` for seamless simulation.
+
+To verify if the tutorials are present:
 
 ```bash
 ros2 pkg list | grep mesh_navigation_tutorials
