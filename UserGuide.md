@@ -9,6 +9,7 @@ This guide provides detailed information on how to use the `sdf_to_nav_mesh` too
 3. [CLI Reference](#cli-reference)
 4. [Advanced Usage](#advanced-usage)
 5. [Utilities](#utilities)
+6. [Execution Flow](#execution-flow)
 
 ---
 
@@ -92,6 +93,66 @@ ros2 launch sdf_to_nav_mesh generate_mesh.launch.py \
 
 For small indoor environments where high precision is needed:
 
-```bash
-sdf_to_mesh --input_sdf house.sdf --max_edge 0.1 --target_density 100.0
-```
+---
+
+## Execution Flow
+
+When you run `sdf_to_mesh` or use the launch file, the following process occurs:
+
+### 1. Geometry Extraction
+
+- The tool parses the input `.sdf` or `.world` file.
+- It iterates through all models and visual geometries.
+- High-resolution primitives (Box, Cylinder, Sphere) are generated directly to ensure pathfinding precision.
+
+### 2. Mesh Processing
+
+- **Merging**: Individual model meshes are merged into a single global mesh.
+- **Subdivision**: Large faces are subdivided based on `max_edge` to provide enough vertices for costmap layers.
+- **Cleaning**: Bowties are split, non-manifold geometry is stripped, and normals are sanitized.
+- **Refinement**: Optional ground alignment, steep face filtering, and boundary stitching are applied.
+
+### 3. File Generation & Output
+
+The tool generates a comprehensive set of assets:
+
+#### **Primary Navigation Assets**
+
+Located in `maps/`:
+
+- **`{world_name}.ply`**: The main navigation mesh with vertex colors and quality attributes.
+- **`{world_name}.h5`**: (Generated if `also_h5:=true`) HDF5 attribute map containing normal, roughness, and steepness data for `mesh_navigation`.
+
+#### **Gazebo Simulation Assets**
+
+Located in `models/{world_name}/`:
+
+- **`meshes/{world_name}.ply`**: Cleaned mesh for collide/visual.
+- **`meshes/{world_name}.dae`**: Collada export for visual reference.
+- **`model.sdf`** & **`model.config`**: Gazebo model definitions.
+
+#### **Generated World**
+
+Located in `worlds/`:
+
+- **`{world_name}.sdf`**: A Gazebo world file that automatically includes the generated model at the origin.
+
+### 4. Automatic Synchronization
+
+If the `mesh_navigation_tutorials` packages are found in your workspace:
+
+- The `.ply` and `.h5` files are automatically copied to `mesh_navigation_tutorials/maps/`.
+- The generated world and model are copied to `mesh_navigation_tutorials_sim/`.
+- **Note**: This ensures that after running the conversion, you can immediately launch the simulation using the tutorials' launch files without manual copying.
+
+---
+
+## Troubleshooting
+
+### "LVR2 tool not found"
+
+If you see this warning, the `.h5` file will not be generated. Ensure `lvr2` is installed and the `lvr2_plymerger` (or equivalent) is in your PATH.
+
+### "Skipping subdivision"
+
+If the mesh area is extremely large, the tool may skip subdivision to avoid memory crashes. Try increasing `max_edge` or processing smaller sections.

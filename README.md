@@ -2,6 +2,12 @@
 
 A standalone ROS 2 tool to convert Gazebo SDF/World files into Navigation Mesh assets (.ply, .dae, .h5).
 
+## Visual Showcase
+
+![Gazebo Simulation](docs/gazebo_world.png)
+
+![Rviz Navigation Mesh](docs/rviz_nav_mesh.png)
+
 ## Features
 
 - **Automatic Conversion**: Extract geometry from SDF files and generate high-resolution navigation meshes.
@@ -15,6 +21,13 @@ A standalone ROS 2 tool to convert Gazebo SDF/World files into Navigation Mesh a
 
 - ROS 2 (Humble or newer recommended)
 - Python 3 with `h5py`, `numpy`, `scipy`, `trimesh`, `shapely`
+- **Integrations**: `mesh_navigation_tutorials` and `mesh_navigation_tutorials_sim` (recommended for seamless simulation).
+
+To check if these packages are present in your workspace:
+
+```bash
+ros2 pkg list | grep mesh_navigation_tutorials
+```
 
 ### Build
 
@@ -33,10 +46,77 @@ To generate a mesh from an SDF file:
 ros2 launch sdf_to_nav_mesh generate_mesh.launch.py input_sdf:=/path/to/your/world.sdf
 ```
 
-Or use the CLI tool:
-
 ```bash
 sdf_to_mesh --input_sdf /path/to/your/world.sdf
 ```
 
-For more details, see the [UserGuide.md](UserGuide.md).
+## Integrated Example Workflow
+
+For a complete cycle of generating a mesh and launching it in the tutorial simulation:
+
+1. **Step 1: Generate the Mesh**
+
+   ```bash
+   ros2 launch sdf_to_nav_mesh generate_mesh.launch.py input_sdf:=/media/thippe/SDV/Ubuntu/3D_Nav/mesh_nav/src/sdf_to_nav_mesh/worlds/uneven_terrain.sdf 
+   ```
+
+2. **Step 2: Build & Source** (Ensures assets are indexed)
+
+   ```bash
+   colcon build --packages-select sdf_to_nav_mesh mesh_navigation_tutorials_sim mesh_navigation_tutorials --allow-overriding mesh_navigation_tutorials mesh_navigation_tutorials_sim
+   source install/setup.bash
+   ```
+
+3. **Step 3: Launch Simulation**
+
+   ```bash
+   ros2 launch mesh_navigation_tutorials mesh_navigation_tutorials_launch.py world_name:=uneven_terrain
+   ```
+
+## File Generation & Output
+
+The tool generates a comprehensive set of assets:
+
+### Primary Navigation Assets
+
+Located in `maps/`:
+
+- **`{world_name}.ply`**: The main navigation mesh with vertex colors and quality attributes.
+- **`{world_name}.h5`**: (Generated if `also_h5:=true`) HDF5 attribute map containing normal, roughness, and steepness data for `mesh_navigation`.
+
+### Gazebo Simulation Assets
+
+Located in `models/{world_name}/`:
+
+- **`meshes/{world_name}.ply`**: Cleaned mesh for collide/visual.
+- **`meshes/{world_name}.dae`**: Collada export for visual reference.
+- **`model.sdf`** & **`model.config`**: Gazebo model definitions.
+
+### Generated World
+
+Located in `worlds/`:
+
+- **`{world_name}.sdf`**: A Gazebo world file that automatically includes the generated model at the origin.
+
+## Automatic Synchronization
+
+If the `mesh_navigation_tutorials` packages are found in your workspace:
+
+- The `.ply` and `.h5` files are automatically copied to `mesh_navigation_tutorials/maps/`.
+- The generated world and model are copied to `mesh_navigation_tutorials_sim/`.
+
+> [!NOTE]
+> This ensures that after running the conversion, you can immediately launch the simulation using the tutorials' launch files without manual copying.
+
+For more details, see the [User Guide](UserGuide.md).
+
+## Documentation
+
+For a deep dive into the features, CLI arguments, and the internal execution flow, refer to the **[User Guide](UserGuide.md)**.
+
+### Key Sections in User Guide
+
+- **[Core Features](UserGuide.md#core-features)**: What the tool can do.
+- **[Execution Flow](UserGuide.md#execution-flow)**: Step-by-step breakdown of file generation and synchronization.
+- **[Launch Arguments](UserGuide.md#launch-arguments)**: Detailed parameter reference.
+- **[CLI Reference](UserGuide.md#cli-reference)**: Command-line usage examples.

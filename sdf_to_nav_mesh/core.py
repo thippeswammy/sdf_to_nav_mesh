@@ -7,6 +7,11 @@ import hashlib
 import uuid
 from .utils import get_transform_from_pose
 
+def get_last_pose(element):
+    """Retrieve the last <pose> tag from an element, which is the SDF convention."""
+    poses = element.findall("pose")
+    return poses[-1].text if poses else None
+
 def resolve_uri(uri, base_dir):
     if uri.startswith("file://"):
         path = uri.replace("file://", "")
@@ -105,12 +110,12 @@ def extract_meshes_from_sdf(sdf_path, base_dir, resolution=64, exclude_list=[]):
     for model in models:
         model_name = model.get("name") or ""
         if any(ex in model_name for ex in exclude_list): continue
-        m_pose = model.find("pose")
-        model_transform = get_transform_from_pose(m_pose.text if m_pose is not None else None)
+        m_pose_text = get_last_pose(model)
+        model_transform = get_transform_from_pose(m_pose_text)
         links = model.findall(".//link")
         for link in links:
-            l_pose = link.find("pose")
-            link_transform = get_transform_from_pose(l_pose.text if l_pose is not None else None)
+            l_pose_text = get_last_pose(link)
+            link_transform = get_transform_from_pose(l_pose_text)
             current_transform = np.dot(model_transform, link_transform)
             sources = link.findall("collision")
             if not sources: sources = link.findall("visual")
@@ -128,23 +133,23 @@ def extract_meshes_from_sdf(sdf_path, base_dir, resolution=64, exclude_list=[]):
                                 if isinstance(m, trimesh.Scene): m = trimesh.util.concatenate([g for g in m.geometry.values()])
                                 scale_elem = mesh_node.find("scale")
                                 if scale_elem is not None: m.apply_scale([float(x) for x in scale_elem.text.split()])
-                                v_pose = source.find("pose")
-                                if v_pose is not None: m.apply_transform(get_transform_from_pose(v_pose.text))
+                                v_pose_text = get_last_pose(source)
+                                if v_pose_text is not None: m.apply_transform(get_transform_from_pose(v_pose_text))
                                 m.apply_transform(current_transform)
                                 scene_meshes.append({'mesh': m, 'type': 'mesh', 'source_path': mesh_path})
                             except: pass
                 m = create_high_res_primitive(geom, resolution=resolution)
                 if m:
-                    v_pose = source.find("pose")
-                    if v_pose is not None: m.apply_transform(get_transform_from_pose(v_pose.text))
+                    v_pose_text = get_last_pose(source)
+                    if v_pose_text is not None: m.apply_transform(get_transform_from_pose(v_pose_text))
                     m.apply_transform(current_transform)
                     scene_meshes.append({'mesh': m, 'type': 'primitive', 'source_path': None})
     includes = root.findall(".//include")
     for include in includes:
         uri_elem = include.find("uri")
         if uri_elem is None: continue
-        i_pose = include.find("pose")
-        include_transform = get_transform_from_pose(i_pose.text if i_pose is not None else None)
+        i_pose_text = get_last_pose(include)
+        include_transform = get_transform_from_pose(i_pose_text)
         model_path = resolve_uri(uri_elem.text, base_dir)
         if model_path and os.path.exists(model_path):
             if os.path.isdir(model_path):
