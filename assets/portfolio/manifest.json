@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "repo": "sdf_to_nav_mesh",
+  "updatedAt": "2026-12-11T18:18:34Z",
+  "items": [
+    {
+      "type": "image",
+      "src": "gazebo_world.webp",
+      "title": "Source Gazebo SDF Uneven-Terrain World",
+      "width": 1024,
+      "height": 616,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "src": "rviz_nav_mesh.webp",
+      "title": "Generated 3D Navigation Mesh in RViz2",
+      "width": 1024,
+      "height": 619,
+      "fit": "contain"
+    },
+    {
+      "type": "video",
+      "src": "mesh_navigation_mppi.mp4",
+      "poster": "mesh_navigation_mppi.poster.webp",
+      "title": "3D Mesh-Based MPPI Navigation over Uneven Terrain",
+      "width": 1280,
+      "height": 484,
+      "duration": 35.0,
+      "hasAudio": false
+    },
+    {
+      "type": "image",
+      "src": "elevation_mapping_overview.webp",
+      "title": "GPU Elevation Mapping & Terrain Decomposition",
+      "width": 1400,
+      "height": 439,
+      "fit": "contain"
+    }
+  ]
+}
