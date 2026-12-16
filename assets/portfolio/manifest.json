@@ -18,24 +18,6 @@
       "width": 1024,
       "height": 619,
       "fit": "contain"
-    },
-    {
-      "type": "video",
-      "src": "mesh_navigation_mppi.mp4",
-      "poster": "mesh_navigation_mppi.poster.webp",
-      "title": "3D Mesh-Based MPPI Navigation over Uneven Terrain",
-      "width": 1280,
-      "height": 484,
-      "duration": 35.0,
-      "hasAudio": false
-    },
-    {
-      "type": "image",
-      "src": "elevation_mapping_overview.webp",
-      "title": "GPU Elevation Mapping & Terrain Decomposition",
-      "width": 1400,
-      "height": 439,
-      "fit": "contain"
     }
   ]
 }
